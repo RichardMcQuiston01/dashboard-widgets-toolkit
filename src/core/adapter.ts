@@ -174,6 +174,12 @@ export interface BindProvidersOptions {
    * will add later).
    */
   readonly allowUnused?: boolean;
+  /**
+   * The `streams` you pass the loader. A widget fed by a stream needs no
+   * provider, and a stream counts as a use of its key, so a stream key no
+   * widget uses is reported like an unused provider.
+   */
+  readonly streams?: Readonly<Record<string, unknown>>;
 }
 
 /**
@@ -190,10 +196,12 @@ export function bindProviders<C extends WidgetContext>(
 ): Result<WidgetProviders<C>> {
   const problems: string[] = [];
   const used = new Set<string>();
+  const streams: Readonly<Record<string, unknown>> = options.streams ?? {};
   for (const definition of definitions) {
     const key: string = providerKeyOf(definition);
     used.add(key);
     if (definition.active === false) continue;
+    if (Object.hasOwn(streams, key)) continue;
     const quotedKey: string = JSON.stringify(definition.key);
     const provider: WidgetProvider<C> | undefined = providers[key];
     if (provider === undefined) {
@@ -211,6 +219,15 @@ export function bindProviders<C extends WidgetContext>(
       if (!used.has(key)) {
         problems.push(
           `Provider ${JSON.stringify(key)} is registered, but no widget uses it (a typo in the key?).`
+        );
+      }
+    }
+  }
+  if (options.allowUnused !== true) {
+    for (const key of Object.keys(streams)) {
+      if (!used.has(key)) {
+        problems.push(
+          `Stream ${JSON.stringify(key)} is registered, but no widget uses it (a typo in the key?).`
         );
       }
     }
