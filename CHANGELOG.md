@@ -1,5 +1,11 @@
 # CHANGELOG
 
+## 0.40.1
+
+### Patch Changes
+
+- 2b2381b: `bindProviders` accepts the loader's `streams` option: a widget fed by a stream no longer needs a provider, and a stream registered under a key no widget uses is reported.
+
 ## 0.40.0
 
 ### Minor Changes
