@@ -1779,7 +1779,9 @@ if (!bound.ok) throw new Error(bound.error); // lists every mismatch at once
   widgets find theirs), an adapter must build the kind its widget is, and a
   provider no widget uses is reported (a typo in a key) unless you pass
   `{ allowUnused: true }`, which you want when the list is not every widget
-  that can exist (builder widgets, clones you add later).
+  that can exist (builder widgets, clones you add later). Pass
+  `{ streams }` (the same object you give the loader) and a stream-fed widget
+  needs no provider; a stream no widget uses is reported the same way.
 - The builders (`toText`, `toKpi`, `toGauge`, `toTable`, `toBarList`,
   `toAlertList`, `toGraph`) only construct payloads. `toTable`, `toBarList` and
   `toGraph` return an empty state for an empty list (with `emptyText` if you

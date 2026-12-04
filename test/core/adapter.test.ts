@@ -395,6 +395,27 @@ void describe('bindProviders', () => {
     });
     assert.ok(bound.ok);
   });
+
+  it('needs no provider for a widget fed by a stream', () => {
+    const bound = bindProviders<ShopContext>(
+      [kpiWidget, ordersWidget],
+      { revenue: kpiAdapter },
+      { streams: { 'recent-orders': () => undefined } }
+    );
+    assert.ok(bound.ok);
+  });
+
+  it('still reports a widget with neither a provider nor a stream', () => {
+    const bound = bindProviders<ShopContext>(
+      [kpiWidget, ordersWidget],
+      { revenue: kpiAdapter },
+      { streams: { other: () => undefined } }
+    );
+    assert.ok(!bound.ok);
+    const message: string = bound.ok ? '' : bound.error;
+    assert.match(message, /"recent-orders": no provider/);
+    assert.match(message, /Stream "other" is registered/);
+  });
 });
 
 // Type-level, checked by tsc: a mapper for one kind may not return another.
